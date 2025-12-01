@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# URL Shortener — Frontend (Next.js)
 
-## Getting Started
+This directory contains the Next.js (app directory) frontend for the URL Shortener project. The frontend provides a Dashboard to create/list/delete short links and a Stats page for each code.
 
-First, run the development server:
+Requirements
+- Node.js 16+ (or latest LTS)
+- npm
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Environment
+Create a `.env.local` in the `frontend/` folder with:
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:3000
+# Adjust the URL to point at your backend origin if different
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Install
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```powershell
+cd frontend
+npm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run (development)
 
-## Learn More
+```powershell
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Notes about API integration
+- The frontend uses `NEXT_PUBLIC_API_URL` to call the backend API (create/list/get/delete) and to open the backend redirect endpoint for counting clicks.
+- If frontend and backend run on different origins in development, set `NEXT_PUBLIC_API_URL` accordingly and restart the Next.js dev server so the env var is picked up.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Pages
+- `/` — Dashboard: list links, create new link (optional custom code), delete, open redirect (click counts recorded)
+- `/code/:code` — Stats page for a single short code (shows clicks, lastClicked, visitHistory)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+How click counting works
+- The frontend opens `http://<backend-host>:<port>/<code>` (the backend redirect route) to preserve 302 redirect semantics and ensure the backend increments the `clicks` counter and records `lastClicked`.
 
-## Deploy on Vercel
+Optional: single-origin behavior
+- If you prefer users to stay under the frontend origin, add a Next.js rewrite/proxy in `next.config.mjs` to forward `/:code` to the backend redirect endpoint. I can add this for you.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Troubleshooting
+- If clicking a code returns 404: ensure the backend is running and `NEXT_PUBLIC_API_URL` points to it.
+- If env changes don't appear: restart the Next dev server.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Example usage (PowerShell)
+
+```powershell
+# Start frontend
+cd frontend
+npm run dev
+
+# Visit http://localhost:3000 (or the port shown by Next.js)
+```
+
